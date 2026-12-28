@@ -53,7 +53,7 @@ def filter_shots(
         filtered = filtered[filtered["team"] == team]
     if player:
         filtered = filtered[filtered["player"] == player]
-    if outcomes:
+    if outcomes is not None:
         filtered = filtered[filtered["shot_outcome"].isin(outcomes)]
     if min_xg > 0.0:
         filtered = filtered[filtered["shot_statsbomb_xg"] >= min_xg]
@@ -98,10 +98,12 @@ def leaderboard(df: pd.DataFrame, group_col: str, *, min_shots: int = 1) -> pd.D
         )
     )
     agg = agg[agg["shots"] >= min_shots].copy()
-    agg["total_xg"] = agg["total_xg"].round(2)
-    agg["xg_diff"] = (agg["goals"] - agg["total_xg"]).round(2)
-    agg["xg_per_shot"] = (agg["total_xg"] / agg["shots"]).round(3)
-    return agg.sort_values(by="total_xg", ascending=False).reset_index(drop=True)
+    agg["xg_diff"] = agg["goals"] - agg["total_xg"]
+    agg["xg_per_shot"] = agg["total_xg"] / agg["shots"]
+    agg = agg.sort_values(by="xg_diff", ascending=False)
+    agg[["total_xg", "xg_diff"]] = agg[["total_xg", "xg_diff"]].round(2)
+    agg["xg_per_shot"] = agg["xg_per_shot"].round(3)
+    return agg.reset_index(drop=True)
 
 
 def breakdown_by(df: pd.DataFrame, column: str) -> pd.DataFrame:

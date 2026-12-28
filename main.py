@@ -71,6 +71,9 @@ with st.sidebar:
     min_xg = st.slider("Minimum xG", min_value=0.0, max_value=0.8, value=0.0, step=0.05)
 
 filtered_df = filter_shots(df, team=team, player=player, outcomes=outcomes, min_xg=min_xg)
+if filtered_df.empty:
+    st.info("No shots match the selected filters. Select an outcome or widen the filters.")
+    st.stop()
 kpis = compute_kpis(filtered_df)
 
 c1, c2, c3, c4, c5 = st.columns(5)

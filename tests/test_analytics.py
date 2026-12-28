@@ -24,3 +24,10 @@ def test_filter_and_leaderboards():
 
     outcomes = breakdown_by(england, "shot_outcome")
     assert outcomes["shots"].sum() == len(england)
+
+
+def test_empty_outcomes_and_finishing_order():
+    df = load_shots()
+    assert filter_shots(df, outcomes=[]).empty
+    board = leaderboard(df, "team")
+    assert board["xg_diff"].is_monotonic_decreasing
